@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#ef4b32">
+<title>Katias Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121212);--ink:light-dark(#161616,#f2f2f2);--mut:light-dark(#5f5f5f,#a9a9a9);
+--line:light-dark(#e6e6e6,#2b2b2b);--card:light-dark(#f6f5f3,#1b1b1b);
+--red:light-dark(#ef4b32,#e2452d);--redk:light-dark(#c73a24,#ff7a62);--yel:#ffd23f;--onred:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h2{font-size:30px;margin:28px 0 12px}h3{font-size:22px}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{font-size:16px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600}
+.scroll{overflow-x:auto}
+header{background:var(--red);color:var(--onred);padding:18px 16px 0}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top h1{font-size:40px}
+.wk{font-weight:600;opacity:.95}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;padding:18px 0 22px}
+.hero b{display:block;font-family:"Barlow Condensed";font-size:52px;line-height:1}
+.hero small{font-size:16px;opacity:.95}
+.ring{width:96px;height:96px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{color:var(--onred);text-decoration:none;font-weight:600;padding:12px 14px;border-radius:12px 12px 0 0;white-space:nowrap;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding-bottom:120px}
+section[hidden]{display:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0 6px}
+.seg{display:inline-flex;background:var(--card);border-radius:12px;padding:4px}
+.seg button{background:none;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{color:var(--mut);font-size:15px}
+.warm{background:var(--card);border-radius:14px;padding:14px 16px;margin:14px 0}
+.warm summary{font-weight:600;cursor:pointer;min-height:28px}
+.ex{border-top:1.5px solid var(--line);padding:18px 0}
+.exh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.num{font-family:"Barlow Condensed";font-size:34px;color:var(--red);line-height:1;width:26px}
+.ex h3{margin-bottom:4px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:600;font-size:15px}
+.meta span{white-space:nowrap}
+.how{margin:6px 0 10px;color:var(--mut)}
+.last{font-size:14px;color:var(--mut);margin-bottom:8px}
+.sets{display:grid;gap:8px}
+.set{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.tick{width:44px;height:44px;padding:0;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center}
+.tick svg{width:22px;height:22px;opacity:0}
+.tick[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tick[aria-pressed=true] svg{opacity:1}
+.set label{position:relative}
+.set label span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px;pointer-events:none}
+.set input{padding-right:44px}
+.rest{margin-top:10px;background:none;border:1.5px solid var(--line);color:var(--ink)}
+.timer{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 10px 10px 20px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 30px #0004;z-index:5}
+.timer b{font-family:"Barlow Condensed";font-size:34px;min-width:70px}
+.timer button{background:var(--red);color:#fff;white-space:nowrap}
+.done{background:var(--yel);color:#161616;border-radius:14px;padding:16px;margin-top:18px;font-weight:600}
+.big{background:var(--red);color:#fff;width:100%;font-size:18px;margin-top:16px}
+.ghost{background:var(--card);color:var(--ink)}
+.rules li{margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.kpi{background:var(--card);border-radius:14px;padding:12px}
+.kpi b{display:block;font-family:"Barlow Condensed";font-size:34px;line-height:1}
+.kpi span{font-size:14px;color:var(--mut)}
+.kpi.main{background:var(--red);color:#fff}.kpi.main span{color:#fff}
+.mac{display:grid;gap:10px;margin:8px 0 20px}
+.mrow{display:grid;grid-template-columns:7em minmax(0,1fr) 5em;gap:10px;align-items:center}
+.mbar{height:14px;border-radius:7px;background:var(--card);overflow:hidden}.mbar i{display:block;height:100%;background:var(--red)}
+.prot{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.prot button{background:var(--card);color:var(--ink)}
+.pnum{font-family:"Barlow Condensed";font-size:44px;line-height:1}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.chart{width:100%;height:220px;display:block}
+.hist .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist .row button{background:none;color:var(--mut);min-height:36px;padding:0 8px}
+.chat{display:grid;gap:10px;margin:14px 0}
+.msg{padding:12px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap}
+.msg.u{background:var(--ink);color:var(--bg);justify-self:end}
+.msg.a{background:var(--card)}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;position:sticky;bottom:12px}
+.ask button{background:var(--red);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:var(--card);color:var(--ink);font-weight:500;text-align:left}
+.status{font-size:14px;color:var(--mut);margin-top:8px}
+@media(max-width:600px){.top h1{font-size:34px}.hero b{font-size:42px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.ring{width:80px;height:80px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>Katias Training</h1><span class="wk" id="wk">Woche 1 · Phase 1</span></div>
+  <div class="hero">
+   <div><small id="dateTxt">Heute</small><b id="heroT">Ganzkörper A</b><small id="heroS">6 Übungen · 35–45 min</small></div>
+   <svg class="ring" viewBox="0 0 100 100" aria-label="Fortschritt heute"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff55" stroke-width="10"/><circle id="ringC" cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/><text id="ringT" x="50" y="58" text-anchor="middle" fill="#fff" font-size="24" font-family="Barlow Condensed" font-weight="700">0%</text></svg>
+  </div>
+  <nav id="nav"><a href="#heute">Training</a><a href="#essen">Ernährung</a><a href="#checkin">Check-in</a><a href="#senden">An Markus</a><a href="#plan">Plan</a></nav>
+ </div>
+</header>
+<main class="wrap">
+
+<section id="v-heute">
+ <div class="bar"><span class="seg" id="daySeg"><button data-d="A">Einheit A</button><button data-d="B">Einheit B</button></span><span class="note" id="dayNote"></span></div>
+ <details class="warm"><summary>Aufwärmen, 5 Minuten</summary><ol><li>1 min Hampelmann oder Marschieren</li><li>10 Kniebeugen ohne Gewicht</li><li>10-mal Po nach hinten schieben, Rücken gerade</li><li>10 Arm- und Schulterkreise</li><li>5 Liegestütze erhöht (Tisch)</li></ol></details>
+ <p class="note" id="effort"></p>
+ <div id="exList"></div>
+ <div id="finisher"></div>
+ <label style="display:grid;gap:4px;margin-top:18px;font-weight:600">Wie lief's? (Notiz für Markus)<textarea id="sNote" rows="2" placeholder="z. B. Knie beim Ausfallschritt gezwickt, Rudern war leicht"></textarea></label>
+ <div id="doneBox"></div>
+ <p class="status" id="saveSt">Alles wird automatisch auf diesem Gerät gespeichert.</p>
+</section>
+
+<section id="v-essen" hidden>
+ <div class="kpis">
+  <div class="kpi main"><b>1.600</b><span>kcal pro Tag</span></div>
+  <div class="kpi"><b>125 g</b><span>Protein</span></div>
+  <div class="kpi"><b>55 g</b><span>Fett</span></div>
+  <div class="kpi"><b>150 g</b><span>Kohlenhydrate</span></div>
+ </div>
+ <h2>Protein heute</h2>
+ <p class="note">Das wichtigste Ziel des Tages. Tippe pro Portion, die du gegessen hast.</p>
+ <div><span class="pnum" id="pNum">0</span> <span class="note">von 125 g</span></div>
+ <div class="mbar" style="margin:8px 0"><i id="pBar" style="width:0"></i></div>
+ <div class="prot" id="pBtns"></div>
+ <h2>So verteilt sich der Tag</h2>
+ <div class="mac" id="mac"></div>
+ <h2>Beispieltag</h2>
+ <table class="stack"><thead><tr><th>Mahlzeit</th><th>Lebensmittel</th><th>kcal</th><th>Protein</th></tr></thead><tbody id="meals"></tbody></table>
+ <h2>Tellertrick</h2>
+ <p>Pro Hauptmahlzeit: eine handtellergroße Portion Protein (25–40 g), die Hälfte des Tellers Gemüse, eine Faust Kohlenhydrate, ein Daumen Fett.</p>
+ <h2>Regeln</h2>
+ <ul class="rules">
+  <li>Woche 1–4 mit App tracken (z. B. Yazio), Lebensmittel abwiegen. Danach reicht der Tellertrick.</li>
+  <li>Protein zuerst planen: 3–4 Mahlzeiten mit je 25–40 g. Gute Quellen: Skyr, Magerquark, Hüttenkäse, Eier, Hähnchen, Pute, Fisch, Tofu, Linsen, Whey.</li>
+  <li>80/20: 80 % unverarbeitet, 20 % frei. Feste genießen, am nächsten Tag normal weiter.</li>
+  <li>Alkohol höchstens 1–2 Gläser pro Woche.</li>
+  <li>Wasser 2–2,5 l, an Trainingstagen mehr. Ballaststoffe 25–30 g.</li>
+  <li>Nie unter 1.400 kcal. Nach Woche 12 eine Woche auf Erhaltung essen (ca. 1.900 kcal).</li>
+ </ul>
+</section>
+
+<section id="v-checkin" hidden>
+ <h2>Wöchentlicher Check-in</h2>
+ <p class="note">Jeden Sonntag. Gewicht als Schnitt aus 3–4 Messungen morgens nüchtern, Taille auf Bauchnabelhöhe.</p>
+ <form class="form" id="ciForm">
+  <div class="grid2">
+   <label>Datum<input type="date" id="ciDate" required></label>
+   <label>Gewicht (kg)<input type="number" id="ciKg" step="0.1" min="35" max="150" inputmode="decimal"></label>
+   <label>Taille (cm)<input type="number" id="ciWaist" step="0.5" min="40" max="150" inputmode="decimal"></label>
+   <label>Schritte pro Tag (Ø)<input type="number" id="ciSteps" step="100" min="0" max="40000" inputmode="numeric"></label>
+  </div>
+  <label style="margin-top:10px">Energie, Schlaf, Hunger, Sonstiges<textarea id="ciNote" rows="2"></textarea></label>
+  <button class="big" type="submit">Check-in speichern</button>
+  <p class="status" id="ciSt"></p>
+ </form>
+ <div class="kpis" id="ciK"></div>
+ <h3>Gewicht</h3><svg class="chart" id="chKg" role="img" aria-label="Gewichtsverlauf"></svg>
+ <h3 style="margin-top:18px">Taille</h3><svg class="chart" id="chW" role="img" aria-label="Taillenverlauf"></svg>
+ <h2>Verlauf</h2>
+ <div class="hist" id="ciHist"></div>
+ <h2>Was die Zahlen bedeuten</h2>
+ <table class="stack"><thead><tr><th>Gewicht (Wochenschnitt)</th><th>Taille</th><th>Maßnahme</th></tr></thead><tbody>
+  <tr><td>sinkt 0,2–0,5 kg/Woche</td><td>sinkt</td><td>nichts ändern</td></tr>
+  <tr><td>stagniert 3 Wochen</td><td>sinkt</td><td>nichts ändern, Recomp funktioniert</td></tr>
+  <tr><td>stagniert 3 Wochen</td><td>stagniert</td><td>Markus passt an: −100 bis −150 kcal oder +1.500 Schritte</td></tr>
+  <tr><td>sinkt über 0,7 kg/Woche</td><td>–</td><td>+100 bis +150 kcal</td></tr>
+ </tbody></table>
+</section>
+
+<section id="v-senden" hidden>
+ <h2>Woche an Markus schicken</h2>
+ <p class="note">Deine Einträge liegen nur auf diesem Handy. Schick Markus jeden Sonntag nach dem Check-in deine Zusammenfassung, dann kann er den Plan anpassen.</p>
+ <div class="bar"><span class="seg" id="rangeSeg"><button data-r="7" aria-pressed="true">Letzte 7 Tage</button><button data-r="28">Letzte 4 Wochen</button></span></div>
+ <textarea id="sumT" rows="14" readonly style="font-size:15px"></textarea>
+ <div class="grid2" style="margin-top:10px">
+  <button class="big" id="shareB" style="margin:0">Teilen</button>
+  <a class="big" id="waB" href="#" target="_blank" rel="noopener" style="margin:0;min-height:48px;display:grid;place-items:center;text-decoration:none;border-radius:12px;font-weight:600">WhatsApp</a>
+ </div>
+ <button class="ghost" id="copyB" style="width:100%;margin-top:10px">Text kopieren</button>
+ <p class="status" id="sendSt"></p>
+ <h2>Sicherung</h2>
+ <p class="note">Damit nichts verloren geht, wenn du das Handy wechselst oder den Browser-Verlauf löschst. Leg die App außerdem über „Zum Home-Bildschirm“ ab: dann bleiben die Daten zuverlässiger erhalten.</p>
+ <div class="grid2"><button class="ghost" id="expB">Sicherung speichern</button><label class="ghost" style="display:grid;place-items:center;border-radius:12px;font-weight:600;min-height:44px;cursor:pointer">Sicherung laden<input type="file" id="impI" accept=".json,application/json" hidden></label></div>
+ <p class="status" id="bakSt"></p>
+</section>
+
+<section id="v-plan" hidden>
+ <h2>Die 26 Wochen</h2>
+ <div id="phases"></div>
+ <h2>Wochenplan</h2>
+ <table class="stack"><thead><tr><th>Tag</th><th>Einheit</th></tr></thead><tbody>
+  <tr><td>Montag</td><td>Ganzkörper A</td></tr><tr><td>Dienstag</td><td>Ganzkörper B</td></tr><tr><td>Mittwoch</td><td>frei: Spaziergang 30–45 min</td></tr><tr><td>Donnerstag</td><td>Ganzkörper A</td></tr><tr><td>Freitag</td><td>frei: Spaziergang</td></tr><tr><td>Samstag</td><td>Ganzkörper B</td></tr><tr><td>Sonntag</td><td>frei, Check-in</td></tr>
+ </tbody></table>
+ <p class="note">Tage sind verschiebbar. Nie A und B an drei Tagen hintereinander. Fällt eine Einheit aus, die nächste nachholen statt doppelt trainieren.</p>
+ <h2>Steigerungsregel</h2>
+ <p>Schaffst du in allen Sätzen die obere Wiederholungszahl sauber, kommt beim nächsten Mal die nächste Stufe. Immer nur eine Stufe auf einmal.</p>
+ <ol><li>Mehr Wiederholungen, bis 20 pro Satz.</li><li>Langsamer runter: 4 Sekunden absenken, unten 1 Sekunde Pause.</li><li>Leichtere Hilfe weglassen (Stuhl weg, niedrigere Ablage).</li><li>Schwereres Gewicht, sobald vorhanden.</li></ol>
+ <h2>Technik für alles</h2>
+ <ul class="rules"><li>Knie zeigen in Richtung Zehen.</li><li>Rücken bleibt gerade, nie rund.</li><li>Beim Ziehen und Drücken die Schultern weg von den Ohren.</li><li>Tempo: 2–3 Sekunden runter, 1 Sekunde hoch.</li></ul>
+ <h2>Regeneration</h2>
+ <ul class="rules"><li>Schlaf weiter bei 8 Stunden halten, das ist dein größter Vorteil.</li><li>Schritte schrittweise von 6.000 auf 9.000–10.000 pro Tag steigern.</li><li>Woche 11 und 18 sind leichte Wochen: nur 2 Sätze, locker.</li></ul>
+ <h2>Ziel bis 13.06.2027</h2>
+ <p>Gewicht im Korridor 61–63 kg, Taille 6–8 cm weniger, sichtbar mehr Kraft bei allen Grundübungen.</p>
+</section>
+</main>
+<div class="timer" id="timer" hidden><span>Pause</span><b id="tLeft">0:00</b><button id="tPlus" class="ghost" style="background:#ffffff22;color:inherit">+15 s</button><button id="tStop">Fertig</button></div>
+
+<script>
+{
+const START=new Date(2026,11,14);
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseK=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=k=>parseK(k).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+const today=new Date();today.setHours(0,0,0,0);
+const tKey=key(today);
+const dayIdx=Math.floor((today-START)/864e5);
+const week=dayIdx<0?0:Math.min(26,Math.floor(dayIdx/7)+1);
+const phase=week<=4?1:week<=11?2:week<=18?3:4;
+const deload=week===11||week===18;
+const PH=[
+ {n:1,t:'Lernen',w:'1–4',d:'14.12.–10.01.',rir:'Hör auf, wenn noch 3 saubere Wiederholungen gingen.',c:'Plan wie hier, Technik lernen'},
+ {n:2,t:'Aufbauen',w:'5–11',d:'11.01.–28.02.',rir:'Hör auf, wenn noch 2 saubere Wiederholungen gingen.',c:'Kniebeuge ohne Stuhl mit Kettlebell, Liegestütz am Sofa, Ausfallschritt mit 2 × 5 kg, Rudern mit Kettlebell 10 kg'},
+ {n:3,t:'Fordern',w:'12–18',d:'01.03.–18.04.',rir:'Hör auf, wenn noch 1–2 saubere Wiederholungen gingen.',c:'Liegestütz auf den Knien am Boden, Po-Brücke mit Kettlebell, Unterarmstütz auf den Füßen, 4. Satz bei den ersten zwei Übungen, Armübungen 3 Sätze'},
+ {n:4,t:'Feinschliff',w:'19–26',d:'19.04.–13.06.',rir:'Hör auf, wenn noch 1–2 saubere Wiederholungen gingen.',c:'Pausen auf 45–60 s kürzen, Woche 26 Test'}];
+const P=phase,late=P>=2;
+const pz=s=>P===4?Math.min(s,60):s;
+const W={
+A:[
+ {id:'squat',n:P>=2?'Goblet-Kniebeuge':'Kniebeuge zum Stuhl',h:P>=2?'Kettlebell (10 kg) vor der Brust halten, ohne Stuhl tief in die Hocke, Knie Richtung Zehen, aufstehen.':'Vor einen Stuhl stellen, Po nach hinten auf den Stuhl tippen, wieder aufstehen. Ab Woche 3 die Kettlebell (10 kg) vor der Brust halten.',s:P===3?4:3,r:late?'10–20':'10–12',p:90,u:'kg',kg:week>=3?10:0},
+ {id:'push',n:P===3||P===4?'Liegestütz auf den Knien':P===2?'Liegestütz am Sofa':'Liegestütz am Tisch',h:P>=3?'Hände schulterbreit am Boden, Knie abgelegt, Körper von Knie bis Kopf gerade, Brust zum Boden senken.':(P===2?'Hände auf die Sofakante':'Hände auf die Tischkante')+', Körper gerade wie ein Brett, Brust zur Kante senken.',s:P===3?4:3,r:late?'10–20':'8–12',p:90,u:'',kg:null},
+ {id:'row',n:'Einarmiges Rudern',h:'Eine Hand und ein Knie auf Stuhl oder Sofa, '+(P>=2?'Kettlebell (10 kg)':'Kurzhantel (5 kg)')+' zur Hüfte ziehen. Schulter weg vom Ohr.',s:3,r:late?'10–20 je Seite':'12–15 je Seite',p:60,u:'kg',kg:P>=2?10:5},
+ {id:'bridge',n:'Po-Brücke',h:'Rückenlage, Füße aufgestellt, Po hochdrücken, oben 2 s halten.'+(P>=3?' Kettlebell auf der Hüfte festhalten.':''),s:3,r:late?'15–20':'15',p:60,u:'kg',kg:P>=3?10:null},
+ {id:'plank',n:P>=3?'Unterarmstütz':'Unterarmstütz auf den Knien',h:(P>=3?'Unterarme und Füße':'Unterarme und Knie')+' am Boden, Körper gerade halten, Po nicht hoch.',s:3,r:P>=3?'20–40 s':'20–30 s',p:45,u:'s',kg:null,time:1},
+ {id:'curl',n:'Bizepscurls',h:'Aufrecht stehen, Kurzhanteln (2 × 5 kg), Handflächen nach vorn. Zur Schulter beugen, Ellbogen bleiben am Körper, langsam ablassen.',s:P>=3?3:2,r:late?'12–20':'12–15',p:45,u:'kg',kg:5}],
+B:[
+ {id:'dl',n:'Kettlebell-Kreuzheben',h:'Füße breit, Kettlebell (10 kg) zwischen den Füßen. Po nach hinten, Rücken gerade, Kettlebell anheben und aufrichten.',s:P===3?4:3,r:late?'12–20':'12–15',p:90,u:'kg',kg:10},
+ {id:'lunge',n:'Ausfallschritt im Stand',h:'Großer Schritt, Füße bleiben stehen, hinteres Knie Richtung Boden senken. '+(P>=2?'Kurzhanteln (2 × 5 kg) in den Händen.':'Mit einer Hand an der Stuhllehne festhalten.'),s:P===3?4:3,r:late?'10–15 je Seite':'8–10 je Seite',p:90,u:'kg',kg:P>=2?5:0},
+ {id:'ohp',n:'Schulterdrücken sitzend',h:'Auf Stuhl sitzen, Kurzhanteln (2 × 5 kg) von Schulterhöhe nach oben drücken.',s:3,r:late?'10–20':'10–12',p:90,u:'kg',kg:5},
+ {id:'floor',n:'Bankdrücken am Boden',h:'Rückenlage, Knie angewinkelt, Kurzhanteln (2 × 5 kg) von der Brust nach oben drücken.',s:3,r:late?'12–20':'12–15',p:60,u:'kg',kg:5},
+ {id:'bug',n:'Käfer (Dead Bug)',h:'Rückenlage, Arme und Beine hoch, abwechselnd einen Arm und das andere Bein langsam ausstrecken. Unterer Rücken bleibt am Boden.',s:3,r:'8–10 je Seite',p:45,u:'',kg:null},
+ {id:'tri',n:'Trizepsstrecken über Kopf',h:'Auf Stuhl sitzen, eine Kurzhantel (5 kg) mit beiden Händen über den Kopf. Hinter dem Kopf absenken, Ellbogen zeigen nach vorn-oben, wieder strecken.',s:P>=3?3:2,r:late?'12–20':'12–15',p:45,u:'kg',kg:5}]};
+for(const d of 'AB')for(const e of W[d]){e.p=pz(e.p);if(deload)e.s=2}
+const plan={1:'A',2:'B',4:'A',6:'B'};
+const wd=today.getDay();
+let day=plan[wd]||'A';
+
+/* ---------- storage ---------- */
+const S={sessions:{},checkins:{},food:{}};
+const LS='katia-v1';
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){Object.assign(S.sessions,j.sessions||{});Object.assign(S.checkins,j.checkins||{});Object.assign(S.food,j.food||{})}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+function put(col,id,data){S[col][id]=data;saveLocal()}
+function del(col,id){delete S[col][id];saveLocal()}
+const st=t=>{const a=document.getElementById(location.hash==='#checkin'?'ciSt':'saveSt');a.textContent=t};
+
+/* ---------- training ---------- */
+const sid=()=>tKey;
+function sess(){let s=S.sessions[sid()];if(!s||s.day!==day&&!Object.keys(s.ex||{}).length){s={day,ex:{},note:s?.note||''}}return s}
+function lastFor(id){
+ const ks=Object.keys(S.sessions).filter(k=>k<tKey).sort().reverse();
+ for(const k of ks){const x=S.sessions[k].ex?.[id];if(x&&x.some(r=>r&&(r.v||r.kg)))return {k,x}}
+ return null;
+}
+function hero(){
+ const s=sess(),ex=W[day],tot=ex.reduce((a,e)=>a+e.s,0);
+ let dn=0;for(const e of ex)for(const r of (s.ex[e.id]||[]))if(r?.ok)dn++;
+ const p=tot?dn/tot:0;
+ document.getElementById('ringC').setAttribute('stroke-dashoffset',264*(1-p));
+ document.getElementById('ringT').textContent=Math.round(p*100)+'%';
+ document.getElementById('heroT').textContent='Ganzkörper '+day;
+ document.getElementById('heroS').textContent=(day==='A'?'Kniebeuge + Drücken':'Hüftbeuge + Ziehen')+' · '+ex.length+' Übungen · 35–45 min';
+ const db_=document.getElementById('doneBox');
+ db_.innerHTML=p>=1?'<div class="done">Einheit geschafft. Stark! Notiere oben noch kurz, wie es lief.</div>':'';
+}
+function renderEx(){
+ const s=sess();
+ document.querySelectorAll('#daySeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===day));
+ document.getElementById('dayNote').textContent=plan[wd]?'Laut Plan heute: '+plan[wd]:'Heute ist laut Plan frei. Wenn du trotzdem trainierst, wähle A oder B.';
+ document.getElementById('effort').textContent=(deload?'Leichte Woche: nur 2 Sätze, locker. ':'')+PH[P-1].rir+' Tempo: 2–3 s runter, 1 s hoch.';
+ document.getElementById('exList').innerHTML=W[day].map((e,i)=>{
+  const rows=s.ex[e.id]||[],L=lastFor(e.id);
+  const lastTxt=L?'Letztes Mal ('+esc(fmt(L.k))+'): '+L.x.filter(r=>r&&(r.v||r.kg)).map(r=>esc(r.v||'–')+(e.u&&e.u!=='s'&&r.kg?' × '+esc(r.kg)+' kg':'')).join(', '):'';
+  return `<article class="ex"><div class="exh"><span class="num">${i+1}</span><div>
+  <h3>${esc(e.n)}</h3><div class="meta"><span>${e.s} × ${esc(e.r)}</span><span>Pause ${e.p} s</span>${e.kg?`<span>${e.kg} kg</span>`:''}</div>
+  <p class="how">${esc(e.h)}</p>${lastTxt?`<div class="last">${lastTxt}</div>`:''}
+  <div class="sets">${Array.from({length:e.s},(_,j)=>{const r=rows[j]||{};return `<div class="set">
+   <button class="tick" data-e="${e.id}" data-j="${j}" aria-pressed="${!!r.ok}" aria-label="Satz ${j+1} erledigt">${CHECK}</button>
+   <label><input data-e="${e.id}" data-j="${j}" data-f="v" inputmode="numeric" value="${esc(r.v)}" placeholder="Satz ${j+1}" aria-label="${esc(e.n)} Satz ${j+1} ${e.time?'Sekunden':'Wiederholungen'}"><span>${e.time?'s':'Wdh'}</span></label>
+   ${e.kg!==null&&e.u==='kg'?`<label><input data-e="${e.id}" data-j="${j}" data-f="kg" inputmode="decimal" value="${esc(r.kg??'')}" placeholder="${e.kg||'ohne'}" aria-label="Gewicht Satz ${j+1}"><span>kg</span></label>`:'<span></span>'}
+  </div>`}).join('')}</div>
+  <button class="rest" data-p="${e.p}">Pause starten (${e.p} s)</button></div></div></article>`}).join('');
+ document.getElementById('finisher').innerHTML=P>=2?'<details class="warm"><summary>Abschluss, 5 Minuten (optional)</summary><p>3 Runden: 30 s Kniebeugen, 30 s Medizinball (5 kg) über Kopf drücken, 30 s Pause.</p></details>':'';
+ const n=document.getElementById('sNote');if(document.activeElement!==n)n.value=s.note||'';
+ hero();
+}
+function edit(fn){const s=structuredClone(sess());s.day=day;fn(s);s.ts=Date.now();put('sessions',sid(),s);hero()}
+document.getElementById('daySeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.d;renderEx()};
+document.getElementById('exList').addEventListener('click',e=>{
+ const t=e.target.closest('.tick');
+ if(t){const id=t.dataset.e,j=+t.dataset.j,on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);
+  edit(s=>{const a=s.ex[id]=s.ex[id]||[];a[j]={...(a[j]||{}),ok:on}});
+  const ex=W[day].find(x=>x.id===id);if(on)startT(ex.p);return}
+ const r=e.target.closest('.rest');if(r)startT(+r.dataset.p);
+});
+document.getElementById('exList').addEventListener('input',e=>{
+ const i=e.target;if(!i.dataset.e)return;
+ edit(s=>{const a=s.ex[i.dataset.e]=s.ex[i.dataset.e]||[];a[+i.dataset.j]={...(a[+i.dataset.j]||{}),[i.dataset.f]:i.value.trim()}});
+});
+document.getElementById('sNote').addEventListener('input',e=>edit(s=>{s.note=e.target.value}));
+
+/* timer */
+let tEnd=0,tInt=null;
+const tEl=document.getElementById('timer');
+function startT(sec){tEnd=Date.now()+sec*1000;tEl.hidden=false;clearInterval(tInt);tick();tInt=setInterval(tick,250)}
+function tick(){const l=Math.max(0,Math.round((tEnd-Date.now())/1000));document.getElementById('tLeft').textContent=Math.floor(l/60)+':'+pad(l%60);if(!l){clearInterval(tInt);document.getElementById('tLeft').textContent='Los!';try{navigator.vibrate?.(300)}catch(e){}setTimeout(()=>{if(Date.now()>tEnd+2500)tEl.hidden=true},3000)}}
+document.getElementById('tStop').onclick=()=>{clearInterval(tInt);tEl.hidden=true};
+document.getElementById('tPlus').onclick=()=>{tEnd=Math.max(tEnd,Date.now())+15000;clearInterval(tInt);tick();tInt=setInterval(tick,250)};
+
+/* ---------- food ---------- */
+const PB=[['Skyr 250 g',28],['Magerquark 250 g',30],['Hüttenkäse 200 g',24],['Hähnchen 150 g',33],['2 Eier',13],['Whey 30 g',24],['Tofu 150 g',22],['Portion klein',10]];
+function renderFood(){
+ const g=S.food[tKey]?.p||0;
+ document.getElementById('pNum').textContent=g;
+ document.getElementById('pBar').style.width=Math.min(100,g/125*100)+'%';
+}
+document.getElementById('pBtns').innerHTML=PB.map((p,i)=>`<button data-i="${i}">+${p[1]} g ${esc(p[0])}</button>`).join('')+'<button data-i="-1">Zurücksetzen</button>';
+document.getElementById('pBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;const cur=S.food[tKey]?.p||0;put('food',tKey,{p:i<0?0:cur+PB[i][1],ts:Date.now()});renderFood()};
+document.getElementById('mac').innerHTML=[['Protein',500,'125 g'],['Fett',495,'55 g'],['Kohlenhydrate',600,'150 g']].map(m=>`<div class="mrow"><span>${m[0]}</span><div class="mbar"><i style="width:${m[1]/1600*100}%"></i></div><span>${m[2]}</span></div>`).join('')+'<p class="note">Anteil an 1.600 kcal. Moderates Defizit von etwa 350 kcal: 0,3–0,4 kg Fett pro Woche, ohne den Muskelaufbau abzuwürgen.</p>';
+document.getElementById('meals').innerHTML=[['Frühstück','250 g Skyr, 40 g Haferflocken, 100 g Beeren',345,32],['Mittag','150 g Hähnchenbrust (roh), 150 g Reis gekocht, 200 g Gemüse, 1 TL Olivenöl',455,42],['Snack','1 Apfel, 30 g Whey in Wasser (oder 250 g Magerquark)',195,24],['Abend','2 Scheiben Vollkornbrot, 200 g Hüttenkäse, Gurke, Tomate',450,34],['Frei','z. B. Schokolade, ein Glas Wein, Nüsse',150,'–']].map(m=>`<tr><td><b>${m[0]}</b></td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}${m[3]==='–'?'':' g'}</td></tr>`).join('');
+
+/* ---------- check-in ---------- */
+document.getElementById('ciDate').value=tKey;
+document.getElementById('ciForm').addEventListener('submit',e=>{
+ e.preventDefault();const g=id=>document.getElementById(id).value;
+ const d=g('ciDate');if(!d)return;
+ const o={kg:parseFloat(g('ciKg'))||null,waist:parseFloat(g('ciWaist'))||null,steps:parseInt(g('ciSteps'))||null,note:g('ciNote').trim(),ts:Date.now()};
+ if(!o.kg&&!o.waist&&!o.steps){document.getElementById('ciSt').textContent='Bitte mindestens einen Wert eintragen.';return}
+ put('checkins',d,o);document.getElementById('ciSt').textContent='Gespeichert für '+fmt(d);
+ ['ciKg','ciWaist','ciSteps','ciNote'].forEach(i=>document.getElementById(i).value='');renderCI();
+});
+function sessionsInWeek(k){const d=parseK(k),a=new Date(d);a.setDate(d.getDate()-6);const ak=key(a);return Object.entries(S.sessions).filter(([s,v])=>s>=ak&&s<=k&&Object.values(v.ex||{}).some(r=>Array.isArray(r)&&r.some(x=>x?.ok))).length}
+function renderCI(){
+ const ks=Object.keys(S.checkins).sort();
+ const arr=ks.map(k=>({k,...S.checkins[k]}));
+ const kg=arr.filter(a=>a.kg),wa=arr.filter(a=>a.waist);
+ const f=(v,d=1)=>v==null?'–':v.toLocaleString('de-DE',{maximumFractionDigits:d});
+ const dK=kg.length>1?kg.at(-1).kg-kg[0].kg:null,dW=wa.length>1?wa.at(-1).waist-wa[0].waist:null;
+ const last=arr.at(-1);
+ document.getElementById('ciK').innerHTML=`<div class="kpi main"><b>${f(kg.at(-1)?.kg)}</b><span>kg aktuell${dK!=null?' · '+(dK>0?'+':'')+f(dK)+' seit Start':''}</span></div>
+ <div class="kpi"><b>${f(wa.at(-1)?.waist)}</b><span>cm Taille${dW!=null?' · '+(dW>0?'+':'')+f(dW)+' cm':''}</span></div>
+ <div class="kpi"><b>${last?.steps?f(last.steps,0):'–'}</b><span>Schritte Ø (Ziel 9–10 Tsd.)</span></div>
+ <div class="kpi"><b>${sessionsInWeek(tKey)}/4</b><span>Einheiten letzte 7 Tage</span></div>`;
+ chart('chKg',kg.map(a=>[a.k,a.kg]),[61,63],'kg');
+ chart('chW',wa.map(a=>[a.k,a.waist]),null,'cm');
+ document.getElementById('ciHist').innerHTML=arr.length?arr.slice().reverse().map(a=>`<div class="row"><div><b>${esc(fmt(a.k))}</b> · ${a.kg?esc(f(a.kg))+' kg':''}${a.waist?' · '+esc(f(a.waist))+' cm':''}${a.steps?' · '+esc(f(a.steps,0))+' Schritte':''}${a.note?`<div class="note">${esc(a.note)}</div>`:''}</div><button data-k="${esc(a.k)}" aria-label="Eintrag löschen">Löschen</button></div>`).join(''):'<p class="note">Noch keine Check-ins. Der erste ist am Sonntag, 20.12.: dann siehst du hier deine Kurve.</p>';
+}
+document.getElementById('ciHist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){del('checkins',b.dataset.k);renderCI()}else{b.dataset.c=1;b.textContent='Sicher?'}};
+const charts={};
+function chart(id,pts,band,u){
+ const svg=document.getElementById(id);charts[id]=[pts,band,u];
+ const w=svg.clientWidth||600,h=220,l=40,r=12,t=14,b=28;
+ if(pts.length<1){svg.innerHTML=`<text x="${l}" y="${h/2}" fill="currentColor" opacity=".55" font-size="14">Noch keine Werte</text>`;return}
+ let vs=pts.map(p=>p[1]);if(band)vs=vs.concat(band);
+ let mn=Math.floor(Math.min(...vs)-1),mx=Math.ceil(Math.max(...vs)+1);
+ const t0=parseK(pts[0][0]).getTime(),t1=Math.max(t0+864e5*7,parseK(pts.at(-1)[0]).getTime());
+ const X=k=>l+(parseK(k).getTime()-t0)/(t1-t0)*(w-l-r),Y=v=>t+(mx-v)/(mx-mn)*(h-t-b);
+ let g='';
+ const step=Math.max(1,Math.ceil((mx-mn)/4));
+ for(let v=mn;v<=mx;v+=step)g+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v}</text>`;
+ if(band)g+=`<rect x="${l}" width="${w-l-r}" y="${Y(band[1])}" height="${Y(band[0])-Y(band[1])}" fill="#ffd23f" opacity=".35"/><text x="${w-r-4}" y="${Y(band[1])-4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">Zielkorridor</text>`;
+ g+=`<polyline fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+ g+=pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="var(--red)"/>`).join('');
+ const lp=pts.at(-1);g+=`<text x="${Math.min(X(lp[0]),w-r-50)}" y="${Y(lp[1])-10}" font-size="13" font-weight="600" fill="currentColor">${lp[1].toLocaleString('de-DE')} ${u}</text>`;
+ g+=`<text x="${l}" y="${h-8}" font-size="12" fill="currentColor" opacity=".6">${esc(fmt(pts[0][0]))}</text>`;
+ if(pts.length>1)g+=`<text x="${w-r}" y="${h-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${esc(fmt(lp[0]))}</text>`;
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>{for(const id in charts)chart(id,...charts[id])});
+ro.observe(document.getElementById('chKg'));
+
+/* ---------- plan ---------- */
+document.getElementById('phases').innerHTML=PH.map(p=>`<div class="warm" style="${p.n===P?'outline:3px solid var(--red)':''}"><h3>Phase ${p.n}: ${p.t}${p.n===P?' · jetzt':''}</h3><div class="meta"><span>Woche ${p.w}</span><span>${p.d}</span></div><p style="margin:6px 0 0">${p.c}</p></div>`).join('');
+
+/* ---------- senden ---------- */
+let range=7;
+function summary(){
+ const a=new Date(today);a.setDate(a.getDate()-range+1);const ak=key(a);
+ const L=['Katia: Zusammenfassung '+fmt(ak)+' bis '+fmt(tKey),(week?'Woche '+week+' von 26':'Vor dem Start')+', Phase '+P+' ('+PH[P-1].t+')',''];
+ const ss=Object.keys(S.sessions).filter(k=>k>=ak&&k<=tKey).sort();
+ const done=ss.filter(k=>Object.values(S.sessions[k].ex||{}).some(r=>Array.isArray(r)&&r.some(x=>x?.ok)));
+ L.push('TRAINING: '+done.length+' Einheiten');
+ for(const k of ss){const x=S.sessions[k],ex=W[x.day]||[];
+  const rows=ex.map(e=>{const r=((x.ex||{})[e.id]||[]).filter(Boolean);if(!r.length)return null;
+   return '  '+e.n+': '+r.map(z=>(z.v||(z.ok?'✓':'–'))+(z.kg?'×'+z.kg+'kg':'')).join(', ')}).filter(Boolean);
+  if(!rows.length&&!x.note)continue;
+  L.push(fmt(k)+' · Einheit '+x.day,...rows);if(x.note)L.push('  Notiz: '+x.note)}
+ const cs=Object.keys(S.checkins).filter(k=>k>=ak&&k<=tKey).sort();
+ L.push('','CHECK-IN'+(cs.length?'':': keiner eingetragen'));
+ for(const k of cs){const c=S.checkins[k];L.push(fmt(k)+': '+[c.kg&&c.kg.toLocaleString('de-DE')+' kg',c.waist&&c.waist.toLocaleString('de-DE')+' cm Taille',c.steps&&c.steps.toLocaleString('de-DE')+' Schritte/Tag'].filter(Boolean).join(', ')+(c.note?' · '+c.note:''))}
+ const fd=Object.keys(S.food).filter(k=>k>=ak&&k<=tKey&&S.food[k].p);
+ if(fd.length)L.push('','PROTEIN Ø '+Math.round(fd.reduce((s,k)=>s+S.food[k].p,0)/fd.length)+' g an '+fd.length+' Tagen (Ziel 125 g)');
+ return L.join('\n');
+}
+function renderSend(){
+ document.querySelectorAll('#rangeSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===range));
+ const t=summary();document.getElementById('sumT').value=t;
+ document.getElementById('waB').href='https://wa.me/?text='+encodeURIComponent(t);
+ document.getElementById('shareB').hidden=!navigator.share;
+}
+document.getElementById('rangeSeg').onclick=e=>{const b=e.target.closest('button');if(b){range=+b.dataset.r;renderSend()}};
+document.getElementById('shareB').onclick=async()=>{try{await navigator.share({title:'Katias Woche',text:summary()})}catch(e){}};
+document.getElementById('copyB').onclick=async()=>{const s=document.getElementById('sendSt');try{await navigator.clipboard.writeText(summary());s.textContent='Kopiert. Jetzt in WhatsApp oder E-Mail einfügen.'}catch(e){const t=document.getElementById('sumT');t.select();s.textContent='Text ist markiert: lange drücken und kopieren.'}};
+document.getElementById('expB').onclick=()=>{
+ const b=new Blob([JSON.stringify({app:'katia',v:1,at:new Date().toISOString(),...S})],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='katia-sicherung-'+tKey+'.json';document.body.appendChild(a);a.click();a.remove();
+ document.getElementById('bakSt').textContent='Sicherung gespeichert. Leg sie z. B. in deine Dateien oder schick sie dir selbst.'};
+document.getElementById('impI').onchange=async e=>{const f=e.target.files[0];if(!f)return;const st_=document.getElementById('bakSt');
+ try{const j=JSON.parse(await f.text());if(j.app!=='katia')throw 0;
+  for(const c of ['sessions','checkins','food'])for(const [k,v] of Object.entries(j[c]||{}))if(!S[c][k]||(v.ts||0)>(S[c][k].ts||0))S[c][k]=v;
+  saveLocal();renderEx();renderFood();renderCI();renderSend();st_.textContent='Sicherung geladen und zusammengeführt.'}
+ catch(err){st_.textContent='Diese Datei ist keine gültige Sicherung.'}e.target.value=''};
+
+/* ---------- routing ---------- */
+const V=['heute','essen','checkin','senden','plan'];
+function route(){const h=location.hash.slice(1);const v=V.includes(h)?h:'heute';
+ V.forEach(x=>document.getElementById('v-'+x).hidden=x!==v);
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',false)||a.getAttribute('href')==='#'+v&&a.setAttribute('aria-current','page'));
+ if(v==='checkin')renderCI();if(v==='senden')renderSend();}
+addEventListener('hashchange',route);
+
+/* ---------- header ---------- */
+document.getElementById('dateTxt').textContent=today.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+(plan[wd]?'':' · Ruhetag laut Plan');
+document.getElementById('wk').textContent=week?`Woche ${week} von 26 · Phase ${P}: ${PH[P-1].t}`:`Start am Montag, 14.12. · Phase 1: Lernen`;
+
+renderEx();renderFood();route();
+
+
+}
+</script>
+</body>
+</html>
