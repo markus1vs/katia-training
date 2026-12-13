@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Training">
-<meta name="theme-color" content="#ef4b32">
+<meta name="theme-color" content="#121110">
 <title>Katias Training</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -100,7 +100,49 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips button{background:var(--card);color:var(--ink);font-weight:500;text-align:left}
 .status{font-size:14px;color:var(--mut);margin-top:8px}
-@media(max-width:600px){.top h1{font-size:34px}.hero b{font-size:42px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.ring{width:80px;height:80px}
+
+/* ---- Schwarz-Gold ---- */
+.timer[hidden]{display:none}
+.hero .date svg{flex:none}
+nav{gap:6px}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0f0e0c;--ink:#f3ead8;--mut:#a59d8c;--line:#2b271f;--card:#191712;--red:#d9b25f;--redk:#e8c77e;--yel:#e2bd6a;--onred:#f3ead8;--gold:#d9b25f;--goldd:#4a3c20}
+header{background:radial-gradient(120% 90% at 85% 0%,#4b3b1d 0%,#251e13 45%,#121110 100%);padding-bottom:0;border-bottom:1px solid var(--line)}
+.top h1{color:var(--ink);font-family:Barlow,sans-serif;font-weight:600;font-size:38px;letter-spacing:-.01em}
+.wk{color:var(--gold);font-weight:600;flex-basis:100%;margin-top:6px}
+.hero small{color:#c9b48a}
+.hero .date{display:flex;align-items:center;gap:8px;color:#cfc6b4;margin-bottom:22px}
+.hero b{font-family:Barlow,sans-serif;font-weight:600;font-size:34px;color:var(--ink);margin-bottom:4px}
+.hero{padding:26px 0 26px}
+.ring{width:118px;height:118px;filter:drop-shadow(0 0 14px #d9b25f40)}
+nav{margin:0 -16px;padding:0 16px;background:#17140e;border-top:1px solid var(--line)}
+nav a{color:#c9a85e;border-radius:0;padding:16px 12px 14px;flex:none;font-size:17px;border-bottom:3px solid transparent}
+nav a[aria-current=page]{background:none;color:var(--ink);border-bottom-color:var(--gold)}
+.seg{background:#16140f;border:1px solid var(--line)}
+.seg button{color:#cfc6b4}
+.seg button[aria-pressed=true]{background:linear-gradient(#6a5428,#4a3a1c);color:var(--ink);border:1px solid #8a6d35}
+.warm{background:linear-gradient(#1d1a13,#17150f);border:1px solid #4a3d22}
+#effort{font-style:italic}
+.ex{border-top-color:var(--line)}
+.num{color:var(--gold);font-family:Barlow,sans-serif;font-weight:500;font-size:36px}
+.ex h3{font-family:Barlow,sans-serif;font-weight:600;font-size:21px}
+.meta{color:var(--gold)}
+input,textarea,select{background:#14120e;border-color:var(--line)}
+.tick{background:#14120e;border-color:#3a3325}
+.tick[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#17140e}
+.rest{border-color:#4a3d22;color:var(--gold)}
+.timer{background:#1d1a14ee;color:var(--ink);border:1px solid #4a3d22;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px #000a;padding:12px 12px 12px 22px}
+.timer span{color:#a59d8c}
+.timer b{font-family:Barlow,sans-serif;font-weight:600}
+#tPlus{background:#2a2418!important;border:1px solid #6a5428;color:var(--ink)!important}
+#tStop{background:linear-gradient(#c22f2f,#9b1f22);color:#fbe9e0}
+.done{background:linear-gradient(#e2bd6a,#b8913f);color:#17140e}
+.big{background:linear-gradient(#e2bd6a,#b8913f);color:#17140e}
+.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.kpi{border:1px solid var(--line)}
+.kpi.main{background:linear-gradient(#e2bd6a,#b8913f);color:#17140e;border:0}.kpi.main span{color:#2b2315}
+.mbar i{background:linear-gradient(90deg,#b8913f,#e2bd6a)}
+h2{font-family:Barlow,sans-serif;font-weight:600;font-size:26px}
+@media(max-width:600px){.top h1{font-size:34px}.hero b{font-size:30px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.ring{width:104px;height:104px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -111,8 +153,8 @@ th{font-size:14px;color:var(--mut);font-weight:600}
  <div class="wrap">
   <div class="top"><h1>Katias Training</h1><span class="wk" id="wk">Woche 1 · Phase 1</span></div>
   <div class="hero">
-   <div><small id="dateTxt">Heute</small><b id="heroT">Ganzkörper A</b><small id="heroS">6 Übungen · 35–45 min</small></div>
-   <svg class="ring" viewBox="0 0 100 100" aria-label="Fortschritt heute"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff55" stroke-width="10"/><circle id="ringC" cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/><text id="ringT" x="50" y="58" text-anchor="middle" fill="#fff" font-size="24" font-family="Barlow Condensed" font-weight="700">0%</text></svg>
+   <div><small class="date"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="dateTxt">Heute</span></small><b id="heroT">Ganzkörper A</b><small id="heroS">6 Übungen · 35–45 min</small></div>
+   <svg class="ring" viewBox="0 0 100 100" aria-label="Fortschritt heute"><circle cx="50" cy="50" r="46" fill="none" stroke="#d9b25f" stroke-opacity=".35" stroke-width="1"/><circle cx="50" cy="50" r="40" fill="#14120e" stroke="#d9b25f" stroke-opacity=".18" stroke-width="7"/><circle cx="50" cy="50" r="31" fill="none" stroke="#d9b25f" stroke-opacity=".3" stroke-width="1"/><circle id="ringC" cx="50" cy="50" r="40" fill="none" stroke="#e2bd6a" stroke-width="7" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251" transform="rotate(-90 50 50)"/><text id="ringT" x="50" y="57" text-anchor="middle" fill="#f3ead8" font-size="22" font-family="Barlow Condensed" font-weight="700">0%</text></svg>
   </div>
   <nav id="nav"><a href="#heute">Training</a><a href="#essen">Ernährung</a><a href="#checkin">Check-in</a><a href="#senden">An Markus</a><a href="#plan">Plan</a></nav>
  </div>
@@ -288,7 +330,7 @@ function hero(){
  const s=sess(),ex=W[day],tot=ex.reduce((a,e)=>a+e.s,0);
  let dn=0;for(const e of ex)for(const r of (s.ex[e.id]||[]))if(r?.ok)dn++;
  const p=tot?dn/tot:0;
- document.getElementById('ringC').setAttribute('stroke-dashoffset',264*(1-p));
+ document.getElementById('ringC').setAttribute('stroke-dashoffset',251*(1-p));
  document.getElementById('ringT').textContent=Math.round(p*100)+'%';
  document.getElementById('heroT').textContent='Ganzkörper '+day;
  document.getElementById('heroS').textContent=(day==='A'?'Kniebeuge + Drücken':'Hüftbeuge + Ziehen')+' · '+ex.length+' Übungen · 35–45 min';
