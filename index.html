@@ -105,9 +105,9 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .tot{display:flex;flex-wrap:wrap;gap:4px 28px}
 .kb i{background:linear-gradient(90deg,#6a5428,#a8884a)!important}
 .flist{display:grid;gap:8px}
-.fi{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px}
+.fi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px}
 .fi b{display:block;font-weight:600}.fi .note{font-size:14px}
-.fi button{background:#2a2418;color:var(--ink);border:1px solid #4a3d22;padding:0;font-size:22px;line-height:1}
+.fi button{background:#2a1414;color:#f1b3a8;border:1px solid #6b2a24;padding:0 14px;font-size:15px}
 #pBtns{display:grid;gap:8px}
 #pBtns button{display:grid;text-align:left;padding:10px 16px;background:var(--card);border:1px solid #4a3d22;color:var(--ink)}
 #pBtns button b{color:var(--gold);font-weight:600}#pBtns button span{font-size:14px;color:var(--mut);font-weight:400}
@@ -189,7 +189,7 @@ h2{font-family:Barlow,sans-serif;font-weight:600;font-size:26px}
   <div class="kpi"><b>150 g</b><span>Kohlenhydrate</span></div>
  </div>
  <h2>Heute gegessen</h2>
- <p class="note">Tippe auf eine Vorlage, wenn du sie gegessen hast. Mit × nimmst du einen Eintrag wieder raus.</p>
+ <p class="note">Tippe auf eine Vorlage, wenn du sie gegessen hast. Mit „Löschen“ nimmst du einen einzelnen Eintrag wieder raus.</p>
  <div class="tot"><div><span class="pnum" id="pNum">0</span> <span class="note">von 125 g Protein</span></div><div><span class="pnum" id="kNum">0</span> <span class="note">von 1.600 kcal</span></div></div>
  <div class="mbar" style="margin:8px 0"><i id="pBar" style="width:0"></i></div>
  <div class="mbar kb" style="margin:0 0 12px"><i id="kBar" style="width:0"></i></div>
@@ -398,7 +398,7 @@ document.getElementById('tPlus').onclick=()=>{tEnd=Math.max(tEnd,Date.now())+150
 const PB=[
  {n:'Frühstück: Knäckebrot mit Butter und Marmelade',s:'1 Scheibe, 5 g Butter, 15 g Marmelade',p:1,k:110},
  {n:'Skyr 250 g',p:28,k:160},{n:'Magerquark 250 g',p:30,k:170},{n:'Hüttenkäse 200 g',p:24,k:200},
- {n:'Hähnchen 150 g',p:33,k:165},{n:'2 Eier',p:13,k:155},{n:'Whey 30 g',p:24,k:120},{n:'Tofu 150 g',p:22,k:180},{n:'Kleine Proteinportion',p:10,k:80}];
+ {n:'Hähnchen 150 g',p:33,k:165},{n:'2 Eier',p:13,k:155},{n:'Whey 30 g',p:24,k:120},{n:'Kleine Proteinportion',p:10,k:80}];
 function fday(){const f=S.food[tKey];if(!f)return {items:[]};if(f.items)return f;return {items:f.p?[{n:'Bisher gezählt',p:f.p,k:0,t:''}]:[]}}
 function renderFood(){
  const d=fday(),p=d.items.reduce((a,x)=>a+(x.p||0),0),k=d.items.reduce((a,x)=>a+(x.k||0),0);
@@ -406,7 +406,7 @@ function renderFood(){
  document.getElementById('kNum').textContent=k.toLocaleString('de-DE');
  document.getElementById('pBar').style.width=Math.min(100,p/125*100)+'%';
  document.getElementById('kBar').style.width=Math.min(100,k/1600*100)+'%';
- document.getElementById('fList').innerHTML=d.items.length?d.items.map((x,i)=>`<div class="fi"><div><b>${esc(x.n)}</b><span class="note">${x.t?esc(x.t)+' · ':''}${x.p} g Protein${x.k?' · '+x.k+' kcal':''}</span></div><button data-r="${i}" aria-label="${esc(x.n)} entfernen">×</button></div>`).join(''):'<p class="note">Noch nichts eingetragen.</p>';
+ document.getElementById('fList').innerHTML=d.items.length?d.items.map((x,i)=>`<div class="fi"><div><b>${esc(x.n)}</b><span class="note">${x.t?esc(x.t)+' · ':''}${x.p} g Protein${x.k?' · '+x.k+' kcal':''}</span></div><button data-r="${i}" aria-label="${esc(x.n)} entfernen">Löschen</button></div>`).join(''):'<p class="note">Noch nichts eingetragen.</p>';
 }
 function saveFood(items){put('food',tKey,{items,p:items.reduce((a,x)=>a+(x.p||0),0),ts:Date.now()});renderFood()}
 document.getElementById('pBtns').innerHTML=PB.map((p,i)=>`<button data-i="${i}"><b>+ ${esc(p.n)}</b><span>${p.s?esc(p.s)+' · ':''}${p.p} g Protein · ${p.k} kcal</span></button>`).join('');
