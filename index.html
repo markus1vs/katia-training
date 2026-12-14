@@ -102,6 +102,11 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .status{font-size:14px;color:var(--mut);margin-top:8px}
 
 /* ---- Schwarz-Gold ---- */
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0 14px}
+.mcard .left{font-weight:600;font-size:18px;margin:10px 0 6px}
+.mr{margin-top:12px}.mh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}.mh span{color:var(--mut)}
+.mbar.thin{height:8px;margin-top:6px}
+.mcard .mbar{background:#0b0a08}
 .tot{display:flex;flex-wrap:wrap;gap:4px 28px}
 .kb i{background:linear-gradient(90deg,#6a5428,#a8884a)!important}
 .flist{display:grid;gap:8px}
@@ -190,9 +195,12 @@ h2{font-family:Barlow,sans-serif;font-weight:600;font-size:26px}
  </div>
  <h2>Heute gegessen</h2>
  <p class="note">Tippe auf eine Vorlage, wenn du sie gegessen hast. Mit „Löschen“ nimmst du einen einzelnen Eintrag wieder raus.</p>
- <div class="tot"><div><span class="pnum" id="pNum">0</span> <span class="note">von 125 g Protein</span></div><div><span class="pnum" id="kNum">0</span> <span class="note">von 1.600 kcal</span></div></div>
- <div class="mbar" style="margin:8px 0"><i id="pBar" style="width:0"></i></div>
- <div class="mbar kb" style="margin:0 0 12px"><i id="kBar" style="width:0"></i></div>
+ <div class="mcard">
+  <div class="kl"><span class="pnum" id="kNum">0</span> <span class="note">/ 1.600 kcal</span></div>
+  <div class="mbar"><i id="kBar" style="width:0"></i></div>
+  <p class="left" id="kLeft">Noch 1.600 kcal übrig</p>
+  <div id="mRows"></div>
+ </div>
  <div id="fList" class="flist"></div>
  <h3 style="margin:18px 0 8px">Vorlagen</h3>
  <div class="prot" id="pBtns"></div>
@@ -396,21 +404,26 @@ document.getElementById('tPlus').onclick=()=>{tEnd=Math.max(tEnd,Date.now())+150
 
 /* ---------- food ---------- */
 const PB=[
- {n:'Frühstück: Knäckebrot mit Butter und Marmelade',s:'1 Scheibe, 5 g Butter, 15 g Marmelade',p:1,k:110},
- {n:'Skyr 250 g',p:28,k:160},{n:'Magerquark 250 g',p:30,k:170},{n:'Hüttenkäse 200 g',p:24,k:200},
- {n:'Hähnchen 150 g',p:33,k:165},{n:'2 Eier',p:13,k:155},{n:'Whey 30 g',p:24,k:120},{n:'Kleine Proteinportion',p:10,k:80}];
+ {n:'Frühstück: Knäckebrot mit Butter und Marmelade',s:'7,5 g Roggenknäcke, 10 g Marmelade, 3 g Butter',p:0.8,c:10.6,f:2.3,k:69},
+ {n:'Skyr 250 g',p:28,c:10,f:0.5,k:160},{n:'Magerquark 250 g',p:30,c:10,f:0.5,k:170},{n:'Hüttenkäse 200 g',p:24,c:6,f:8.6,k:200},
+ {n:'Hähnchen 150 g',s:'roh gewogen',p:34,c:0,f:2,k:165},{n:'2 Eier',p:13,c:1,f:11,k:155},{n:'Whey 30 g',p:24,c:2,f:1.5,k:120},{n:'Kleine Proteinportion',p:10,c:3,f:3,k:80}];
+const GOAL={p:125,c:150,f:55,k:1600};
+const nf=v=>(Math.round(v*10)/10).toLocaleString('de-DE');
+const mtxt=x=>'E '+nf(x.p||0)+' · KH '+nf(x.c||0)+' · F '+nf(x.f||0)+' · '+Math.round(x.k||0)+' kcal';
 function fday(){const f=S.food[tKey];if(!f)return {items:[]};if(f.items)return f;return {items:f.p?[{n:'Bisher gezählt',p:f.p,k:0,t:''}]:[]}}
 function renderFood(){
- const d=fday(),p=d.items.reduce((a,x)=>a+(x.p||0),0),k=d.items.reduce((a,x)=>a+(x.k||0),0);
- document.getElementById('pNum').textContent=p;
+ const it=fday().items,sum=key=>it.reduce((a,x)=>a+(x[key]||0),0);
+ const k=Math.round(sum('k'));
  document.getElementById('kNum').textContent=k.toLocaleString('de-DE');
- document.getElementById('pBar').style.width=Math.min(100,p/125*100)+'%';
- document.getElementById('kBar').style.width=Math.min(100,k/1600*100)+'%';
- document.getElementById('fList').innerHTML=d.items.length?d.items.map((x,i)=>`<div class="fi"><div><b>${esc(x.n)}</b><span class="note">${x.t?esc(x.t)+' · ':''}${x.p} g Protein${x.k?' · '+x.k+' kcal':''}</span></div><button data-r="${i}" aria-label="${esc(x.n)} entfernen">Löschen</button></div>`).join(''):'<p class="note">Noch nichts eingetragen.</p>';
+ document.getElementById('kBar').style.width=Math.min(100,k/GOAL.k*100)+'%';
+ document.getElementById('kLeft').textContent=k<=GOAL.k?'Noch '+(GOAL.k-k).toLocaleString('de-DE')+' kcal übrig':(k-GOAL.k).toLocaleString('de-DE')+' kcal über dem Ziel';
+ document.getElementById('mRows').innerHTML=[['Eiweiß','p'],['Kohlenhydrate','c'],['Fett','f']].map(([n,m])=>{const v=sum(m),g=GOAL[m];
+  return `<div class="mr"><div class="mh"><b>${n}</b><span>${nf(v)} / ${g} g · ${v<=g?'noch '+nf(g-v)+' g':nf(v-g)+' g drüber'}</span></div><div class="mbar thin"><i style="width:${Math.min(100,v/g*100)}%"></i></div></div>`}).join('');
+ document.getElementById('fList').innerHTML=it.length?it.map((x,i)=>`<div class="fi"><div><b>${esc(x.n)}</b><span class="note">${x.t?esc(x.t)+' · ':''}${mtxt(x)}</span></div><button data-r="${i}" aria-label="${esc(x.n)} entfernen">Löschen</button></div>`).join(''):'<p class="note">Noch nichts eingetragen.</p>';
 }
-function saveFood(items){put('food',tKey,{items,p:items.reduce((a,x)=>a+(x.p||0),0),ts:Date.now()});renderFood()}
-document.getElementById('pBtns').innerHTML=PB.map((p,i)=>`<button data-i="${i}"><b>+ ${esc(p.n)}</b><span>${p.s?esc(p.s)+' · ':''}${p.p} g Protein · ${p.k} kcal</span></button>`).join('');
-document.getElementById('pBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=PB[+b.dataset.i];const n=new Date();saveFood([...fday().items,{n:x.n,p:x.p,k:x.k,t:pad(n.getHours())+':'+pad(n.getMinutes())}])};
+function saveFood(items){put('food',tKey,{items,p:Math.round(items.reduce((a,x)=>a+(x.p||0),0)),ts:Date.now()});renderFood()}
+document.getElementById('pBtns').innerHTML=PB.map((p,i)=>`<button data-i="${i}"><b>+ ${esc(p.n)}</b><span>${p.s?esc(p.s)+'<br>':''}${mtxt(p)}</span></button>`).join('');
+document.getElementById('pBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=PB[+b.dataset.i];const n=new Date();saveFood([...fday().items,{n:x.n,p:x.p,c:x.c,f:x.f,k:x.k,t:pad(n.getHours())+':'+pad(n.getMinutes())}])};
 document.getElementById('fList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=[...fday().items];it.splice(+b.dataset.r,1);saveFood(it)};
 document.getElementById('mac').innerHTML=[['Protein',500,'125 g'],['Fett',495,'55 g'],['Kohlenhydrate',600,'150 g']].map(m=>`<div class="mrow"><span>${m[0]}</span><div class="mbar"><i style="width:${m[1]/1600*100}%"></i></div><span>${m[2]}</span></div>`).join('')+'<p class="note">Anteil an 1.600 kcal. Moderates Defizit von etwa 350 kcal: 0,3–0,4 kg Fett pro Woche, ohne den Muskelaufbau abzuwürgen.</p>';
 document.getElementById('meals').innerHTML=[['Frühstück','250 g Skyr, 40 g Haferflocken, 100 g Beeren',345,32],['Mittag','150 g Hähnchenbrust (roh), 150 g Reis gekocht, 200 g Gemüse, 1 TL Olivenöl',455,42],['Snack','1 Apfel, 30 g Whey in Wasser (oder 250 g Magerquark)',195,24],['Abend','2 Scheiben Vollkornbrot, 200 g Hüttenkäse, Gurke, Tomate',450,34],['Frei','z. B. Schokolade, ein Glas Wein, Nüsse',150,'–']].map(m=>`<tr><td><b>${m[0]}</b></td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}${m[3]==='–'?'':' g'}</td></tr>`).join('');
